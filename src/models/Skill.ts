@@ -5,7 +5,7 @@ const skillSchema = new mongoose.Schema({
   category: { 
     type: String, 
     required: true,
-    enum: ['Frontend', 'Backend', 'Tools', 'Other', 'Language', 'Framework']
+    enum: ['Cloud', 'Frontend', 'Backend', 'Database', 'AI/ML', 'Data', 'Tools', 'Other', 'Language', 'Framework']
   },
   level: { type: Number, required: true, min: 1, max: 5 },
   order: { type: Number, default: 0 }

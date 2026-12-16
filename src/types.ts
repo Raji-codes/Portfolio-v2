@@ -1,16 +1,46 @@
+export interface ProjectTechDetail {
+  layer: string;
+  tools: string;
+  rationale: string;
+}
+
+export interface ProjectScreenshot {
+  url: string;
+  caption: string;
+  label?: string;
+}
+
 export interface Project {
   id: string;
+  slug?: string;
   title: string;
+  subtitle?: string;
   description: string;
+  problemStatement?: string;
+  solutionOverview?: string;
+  highlights?: string[];
   tech: string[];
+  techDetails?: ProjectTechDetail[];
+  screenshots?: ProjectScreenshot[];
   link?: string;
   github?: string;
   image: string;
+  order?: number;
 }
 
 export interface Skill {
   name: string;
-  category: 'Frontend' | 'Backend' | 'Tools' | 'Other' | 'Language' | 'Framework';
+  category:
+    | 'Cloud'
+    | 'Language'
+    | 'Frontend'
+    | 'Backend'
+    | 'Database'
+    | 'AI/ML'
+    | 'Data'
+    | 'Tools'
+    | 'Framework'
+    | 'Other';
   level: number; // 1-5
 }
 
@@ -26,6 +56,13 @@ export interface Education {
   degree: string;
   period: string;
   details?: string;
+}
+
+export interface Accomplishment {
+  title: string;
+  organization: string;
+  year: string;
+  category: string;
 }
 
 export interface Theme {
@@ -54,9 +91,13 @@ export interface PersonalInfo {
   role: string;
   bio: string;
   email: string;
+  phone?: string;
+  location?: string;
+  resumeUrl?: string;
   github: string;
   linkedin: string;
   twitter?: string;
+  softSkills?: string[];
   // Hero Section
   availability?: string;
   heroGreeting?: string;

@@ -1,9 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Inter", sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-accent: var(--accent-color, #F59E0B);
@@ -15,26 +15,32 @@
   --color-syntax-cyan: var(--syntax-cyan, #2DD4BF);
   --color-syntax-amber: var(--syntax-amber, #FB7185);
   --color-syntax-purple: var(--syntax-purple, #C084FC);
-  --hero-font-size: var(--hero-size, 3.8vw);
+  --hero-font-size: var(--hero-size, 3.5vw);
   --base-font-size: var(--base-size, 15px);
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     @apply bg-bg-dark text-text-main antialiased selection:bg-accent/30 transition-colors duration-300;
     font-size: var(--base-font-size);
-    font-family: var(--body-font, var(--font-mono));
+    font-family: var(--body-font, var(--font-sans));
+    letter-spacing: 0.01em;
   }
 
   h1, h2, h3, h4, h5, h6 {
     @apply tracking-tight font-semibold text-text-main;
-    font-family: var(--display-font, var(--font-mono));
+    font-family: var(--display-font, var(--font-display));
+    text-wrap: balance;
   }
 }
 
 @layer utilities {
   .glass {
-    background-color: color-mix(in srgb, var(--surface-color, #151311) 78%, transparent);
+    background-color: color-mix(in srgb, var(--surface-color, #151311) 82%, transparent);
     backdrop-filter: blur(14px);
     border: 1px solid var(--border-color, rgba(243, 239, 234, 0.1));
   }
@@ -43,11 +49,11 @@
     background-color: var(--surface-color, #151311);
     border: 1px solid var(--border-color, rgba(243, 239, 234, 0.1));
     border-radius: var(--card-radius, 0px);
-    transition: all 0.25s ease;
+    transition: border-color 0.2s ease, transform 0.2s ease;
   }
 
   .card-brutal:hover {
-    border-color: color-mix(in srgb, var(--accent-color, #F59E0B) 55%, transparent);
+    border-color: color-mix(in srgb, var(--accent-color, #F59E0B) 45%, transparent);
   }
 
   .card-theme {
@@ -55,32 +61,22 @@
   }
 
   .section-band {
-    background-color: color-mix(in srgb, var(--surface-color, #151311) 38%, transparent);
+    background-color: color-mix(in srgb, var(--surface-color, #151311) 36%, transparent);
     border-top: 1px solid var(--border-color, rgba(243, 239, 234, 0.1));
     border-bottom: 1px solid var(--border-color, rgba(243, 239, 234, 0.1));
   }
 
-  .brutal-line {
-    @apply absolute left-0 top-0 bottom-0 w-[1px] bg-gradient-to-b from-accent/60 via-accent to-transparent;
-  }
-
   .bg-noise {
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-    @apply opacity-[0.025] pointer-events-none fixed inset-0 z-[-1];
+    @apply opacity-[0.02] pointer-events-none fixed inset-0 z-[-1];
   }
 
   .scanlines {
-    background: linear-gradient(
-      to bottom,
-      transparent 50%,
-      rgba(0, 0, 0, 0.45) 50%
-    );
-    background-size: 100% 4px;
-    @apply pointer-events-none fixed inset-0 z-[-2] opacity-[0.03];
+    @apply hidden;
   }
 
   .vignette {
-    background: radial-gradient(circle, transparent 45%, rgba(0,0,0,0.45) 100%);
+    background: radial-gradient(circle, transparent 50%, rgba(0, 0, 0, 0.4) 100%);
     @apply pointer-events-none fixed inset-0 z-[-3];
   }
 }

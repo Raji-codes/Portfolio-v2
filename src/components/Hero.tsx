@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { ArrowRight, Loader2, Copy, Check } from 'lucide-react';
+import { ArrowRight, Check, Copy, FileDown, Loader2 } from 'lucide-react';
 import axios from 'axios';
 import { useEdit } from '../context/EditContext';
-import { PERSONAL_INFO as FALLBACK_INFO } from '../constants';
+import { PERSONAL_INFO as FALLBACK_INFO, RESUME_URL } from '../constants';
 
 export default function Hero() {
   const { isEditMode } = useEdit();
@@ -14,7 +14,7 @@ export default function Hero() {
   useEffect(() => {
     axios.get('/api/personal-info')
       .then(res => {
-        if (res.data) setInfo(res.data);
+        if (res.data && typeof res.data === 'object' && 'name' in res.data) setInfo(res.data);
         setLoading(false);
       })
       .catch(() => {
@@ -42,34 +42,41 @@ export default function Hero() {
 
   if (loading) return null;
 
+  const resumeHref = info.resumeUrl || RESUME_URL;
+  const locationText = info.location || 'Chennai, TN';
+  const availabilityText = info.availability || 'Open to Cloud, DevOps & Full-Stack Internships';
+
   return (
-    <section className="relative min-h-[88vh] flex items-center pt-28 pb-14">
+    <section className="relative min-h-[82vh] flex items-center pt-28 pb-14">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="border border-theme-border bg-secondary/75 backdrop-blur-sm shadow-2xl">
-          {/* Minimal Terminal Header */}
-          <div className="px-4 py-2.5 border-b border-theme-border flex items-center justify-between bg-bg-dark/60 font-mono text-xs">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-rose-400/80" />
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
-                <span className="w-2.5 h-2.5 rounded-full bg-teal-400/80" />
-              </div>
-              <span className="text-text-muted">
-                zsh — <span className="text-syntax-cyan">~/portfolio</span>
+        <div className="border border-theme-border bg-secondary/75 p-6 sm:p-10 space-y-8">
+          {/* Top metadata line: location & availability without pills or pulsing indicators */}
+          <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-text-muted">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span
+                contentEditable={isEditMode}
+                onBlur={(e) => handleUpdate('location', e.currentTarget.innerText)}
+                suppressContentEditableWarning
+                className="text-text-main outline-none"
+              >
+                {locationText}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span
+                contentEditable={isEditMode}
+                onBlur={(e) => handleUpdate('availability', e.currentTarget.innerText)}
+                suppressContentEditableWarning
+                className="text-accent outline-none"
+              >
+                {availabilityText}
               </span>
             </div>
-            <span className="text-syntax-amber text-[11px]">node v22 • ready</span>
+            {saving && <Loader2 size={14} className="animate-spin text-syntax-cyan" />}
           </div>
 
-          <div className="p-6 sm:p-10 font-mono space-y-6">
-            <div className="text-xs sm:text-sm flex items-center gap-2">
-              <span className="text-accent">$</span>
-              <span className="text-syntax-cyan">whoami</span>
-              <span className="text-syntax-amber">--role</span>
-            </div>
-
-            <h1 className="hero-headline text-3xl sm:text-5xl md:text-[var(--hero-font-size)] font-bold text-text-main leading-tight">
-              <span className="text-accent">&gt; </span>
+          {/* Primary Name & Role Display */}
+          <div className="space-y-3">
+            <h1 className="text-[clamp(2.25rem,4.5vw,3.35rem)] font-bold text-text-main leading-[1.08] tracking-tight">
               <span
                 contentEditable={isEditMode}
                 onBlur={(e) => handleUpdate('name', e.currentTarget.innerText)}
@@ -78,67 +85,80 @@ export default function Hero() {
               >
                 {info.name}
               </span>
-              <span className="block text-lg sm:text-2xl font-normal mt-3 text-text-muted">
-                <span className="text-syntax-purple">//</span> {info.role} —{' '}
-                <span
-                  contentEditable={isEditMode}
-                  onBlur={(e) => handleUpdate('heroDesignText', e.currentTarget.innerText)}
-                  suppressContentEditableWarning
-                  className="text-syntax-cyan outline-none"
-                >
-                  {info.heroDesignText || 'design'}
-                </span>{' '}
-                &amp;{' '}
-                <span
-                  contentEditable={isEditMode}
-                  onBlur={(e) => handleUpdate('heroDevelopText', e.currentTarget.innerText)}
-                  suppressContentEditableWarning
-                  className="text-syntax-amber outline-none"
-                >
-                  {info.heroDevelopText || 'develop'}
-                </span>
-              </span>
             </h1>
+            <p
+              contentEditable={isEditMode}
+              onBlur={(e) => handleUpdate('role', e.currentTarget.innerText)}
+              suppressContentEditableWarning
+              className="font-mono text-sm sm:text-base text-syntax-cyan outline-none"
+            >
+              {info.role}
+            </p>
+          </div>
 
-            <div className="border-l border-syntax-purple/50 pl-4 py-1 text-sm sm:text-base text-text-muted max-w-2xl leading-relaxed">
-              <div
-                contentEditable={isEditMode}
-                onBlur={(e) => handleUpdate('bio', e.currentTarget.innerHTML)}
-                dangerouslySetInnerHTML={{ __html: info.bio }}
-                suppressContentEditableWarning
-                className="outline-none"
-              />
+          {/* Recruiter-ready Professional Summary */}
+          <div
+            contentEditable={isEditMode}
+            onBlur={(e) => handleUpdate('bio', e.currentTarget.innerText)}
+            suppressContentEditableWarning
+            className="text-base sm:text-[17px] text-text-muted max-w-2xl leading-relaxed outline-none"
+          >
+            {info.bio}
+          </div>
+
+          {/* Primary & Secondary Actions */}
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })}
+              className="px-5 py-2.5 bg-accent text-[#0C0B0A] font-semibold text-sm hover:opacity-90 transition-opacity inline-flex items-center gap-2 cursor-pointer"
+            >
+              <span>{info.heroViewProjectsText || 'View Projects'}</span>
+              <ArrowRight size={15} />
+            </button>
+            <a
+              href={resumeHref}
+              download="Rajeswari_C_Resume.pdf"
+              className="px-5 py-2.5 border border-theme-border bg-bg-dark/60 text-text-main hover:border-accent text-sm font-medium transition-colors inline-flex items-center gap-2"
+            >
+              <FileDown size={15} className="text-accent" />
+              <span>Download Resume</span>
+            </a>
+            <button
+              type="button"
+              onClick={copyEmail}
+              className="px-4 py-2.5 border border-theme-border/80 bg-transparent text-text-muted hover:text-text-main hover:border-syntax-cyan font-mono text-xs transition-colors inline-flex items-center gap-2 cursor-pointer"
+            >
+              {copied ? <Check size={14} className="text-accent" /> : <Copy size={14} className="text-syntax-cyan" />}
+              <span>{copied ? 'Email copied' : info.email}</span>
+            </button>
+          </div>
+
+          {/* Engineering Focus Summary Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 border-t border-theme-border pt-6">
+            <div>
+              <div className="font-mono text-xs uppercase tracking-wider text-accent mb-1.5">
+                Cloud &amp; IaC
+              </div>
+              <p className="text-sm text-text-muted leading-snug">
+                AWS (S3, Lambda, SQS, Textract, IAM) · Terraform
+              </p>
             </div>
-
-            <div className="text-xs flex items-center gap-2.5 text-text-muted">
-              <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-              <span
-                contentEditable={isEditMode}
-                onBlur={(e) => handleUpdate('availability', e.currentTarget.innerText)}
-                suppressContentEditableWarning
-                className="text-accent outline-none"
-              >
-                {info.availability || 'Available for internships & full-time roles'}
-              </span>
-              {saving && <Loader2 size={12} className="animate-spin text-syntax-cyan" />}
+            <div>
+              <div className="font-mono text-xs uppercase tracking-wider text-syntax-cyan mb-1.5">
+                Containers &amp; CI/CD
+              </div>
+              <p className="text-sm text-text-muted leading-snug">
+                Docker · GitHub Actions · Linux CLI
+              </p>
             </div>
-
-            <div className="pt-3 flex flex-wrap gap-3">
-              <a
-                href="#projects"
-                className="px-5 py-2.5 bg-accent text-[#0C0B0A] font-bold text-xs uppercase tracking-wider hover:opacity-90 transition-opacity inline-flex items-center gap-2"
-              >
-                <span>$ ./view_projects</span>
-                <ArrowRight size={14} />
-              </a>
-              <button
-                type="button"
-                onClick={copyEmail}
-                className="px-5 py-2.5 border border-theme-border bg-bg-dark/60 text-text-main hover:border-syntax-cyan text-xs transition-colors inline-flex items-center gap-2 cursor-pointer"
-              >
-                {copied ? <Check size={13} className="text-accent" /> : <Copy size={13} className="text-syntax-cyan" />}
-                <span>{copied ? 'copied_email()' : `$ ping ${info.email}`}</span>
-              </button>
+            <div>
+              <div className="font-mono text-xs uppercase tracking-wider text-syntax-purple mb-1.5">
+                Full-Stack &amp; AI
+              </div>
+              <p className="text-sm text-text-muted leading-snug">
+                React · TypeScript · Node.js · Python · Gemini API
+              </p>
             </div>
           </div>
         </div>

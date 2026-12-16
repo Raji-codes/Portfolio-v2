@@ -11,6 +11,7 @@ import {
 import RichTextEditor from './RichTextEditor';
 import { PersonalInfo, Theme } from '../types';
 import { AMBER_CARBON_THEME } from '../templates';
+import { resolveProjectImage } from '../utils/projectAssets';
 
 type Tab = 'projects' | 'skills' | 'experience' | 'education' | 'design' | 'profile';
 
@@ -108,8 +109,22 @@ export default function Admin({ token, onLogout }: { token: string; onLogout: ()
 
   const startNew = () => {
     setEditingId('new');
-    if (activeTab === 'projects') reset({ title: '', description: '', tech: [], image: '' });
-    else if (activeTab === 'skills') reset({ name: '', category: 'Frontend', level: 3 });
+    if (activeTab === 'projects') {
+      reset({
+        title: '',
+        subtitle: '',
+        description: '',
+        problemStatement: '',
+        solutionOverview: '',
+        highlights: [],
+        tech: [],
+        techDetails: [],
+        screenshots: [],
+        link: '',
+        github: '',
+        image: '',
+      });
+    } else if (activeTab === 'skills') reset({ name: '', category: 'Frontend', level: 3 });
     else if (activeTab === 'experience') reset({ role: '', company: '', period: '', description: [] });
     else if (activeTab === 'education') reset({ school: '', degree: '', period: '', details: '' });
   };
@@ -476,13 +491,14 @@ function FormField({ label, register, type = "text", placeholder }: any) {
 }
 
 function ProjectCard({ project, onEdit, onDelete }: any) {
+  const imgSrc = resolveProjectImage(project);
   return (
     <div className="glass p-6 rounded-[2rem] group relative overflow-hidden">
       <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity z-10">
         <button onClick={onEdit} className="p-2 bg-black/50 backdrop-blur-md rounded-lg text-white hover:text-accent"><Edit2 size={18} /></button>
         <button onClick={onDelete} className="p-2 bg-black/50 backdrop-blur-md rounded-lg text-white hover:text-red-500"><Trash2 size={18} /></button>
       </div>
-      <img src={project.image} alt="" className="w-full h-48 object-cover rounded-2xl mb-6 grayscale group-hover:grayscale-0 transition-all duration-500" />
+      <img src={imgSrc} alt={project.title} className="w-full h-48 object-cover rounded-2xl mb-6 grayscale group-hover:grayscale-0 transition-all duration-500" />
       <h3 className="text-xl font-black uppercase tracking-tighter mb-2">{project.title}</h3>
       <p className="text-zinc-500 text-sm line-clamp-2 mb-4">{project.description}</p>
       <div className="flex flex-wrap gap-2">
@@ -544,17 +560,67 @@ function EducationCard({ education, onEdit, onDelete }: any) {
 function ProjectFormFields({ control }: any) {
   return (
     <div className="space-y-6">
-      <Controller name="title" control={control} render={({ field }) => <FormField label="Project Title" register={field} />} />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <Controller name="title" control={control} render={({ field }) => <FormField label="Project Title" register={field} />} />
+        <Controller name="subtitle" control={control} render={({ field }) => <FormField label="Subtitle (Optional)" register={field} />} />
+      </div>
       <Controller name="description" control={control} render={({ field }) => (
         <div>
-          <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-2">Description</label>
-          <textarea {...field} className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white h-32 focus:outline-none focus:border-accent" />
+          <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-2">Short Summary</label>
+          <textarea {...field} className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white h-20 focus:outline-none focus:border-accent" />
         </div>
       )} />
-      <div className="grid grid-cols-2 gap-4">
-        <Controller name="image" control={control} render={({ field }) => <FormField label="Image URL" register={field} />} />
-        <Controller name="github" control={control} render={({ field }) => <FormField label="GitHub URL" register={field} />} />
+      <Controller name="problemStatement" control={control} render={({ field }) => (
+        <div>
+          <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-2">Problem Statement</label>
+          <textarea {...field} className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white h-24 focus:outline-none focus:border-accent" />
+        </div>
+      )} />
+      <Controller name="solutionOverview" control={control} render={({ field }) => (
+        <div>
+          <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-2">Solution &amp; Architecture Overview</label>
+          <textarea {...field} className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white h-28 focus:outline-none focus:border-accent" />
+        </div>
+      )} />
+      <Controller name="highlights" control={control} render={({ field }) => (
+        <div>
+          <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-2">Key Highlights (one per line)</label>
+          <textarea
+            value={field.value?.join('\n') || ''}
+            onChange={(e) => field.onChange(e.target.value.split('\n').map(s => s.trim()).filter(Boolean))}
+            className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white h-28 focus:outline-none focus:border-accent"
+          />
+        </div>
+      )} />
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Controller name="image" control={control} render={({ field }) => <FormField label="Cover Image URL" register={field} />} />
+        <Controller name="github" control={control} render={({ field }) => <FormField label="GitHub Repo URL" register={field} />} />
+        <Controller name="link" control={control} render={({ field }) => <FormField label="Live Demo URL" register={field} />} />
       </div>
+      <Controller name="screenshots" control={control} render={({ field }) => (
+        <div>
+          <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-2">
+            Screenshots (one per line: URL | Caption | Label)
+          </label>
+          <textarea
+            value={(field.value || []).map((s: any) => [s.url, s.caption, s.label].filter(Boolean).join(' | ')).join('\n')}
+            onChange={(e) =>
+              field.onChange(
+                e.target.value
+                  .split('\n')
+                  .map(line => line.trim())
+                  .filter(Boolean)
+                  .map(line => {
+                    const [url = '', caption = '', label = ''] = line.split('|').map(part => part.trim());
+                    return { url, caption, label };
+                  })
+              )
+            }
+            placeholder="https://... | Main dashboard view | Dashboard"
+            className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white h-24 focus:outline-none focus:border-accent font-mono text-xs"
+          />
+        </div>
+      )} />
       <Controller name="tech" control={control} render={({ field }) => (
         <div>
           <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-2">Technologies (comma separated)</label>
@@ -579,7 +645,7 @@ function SkillFormFields({ control }: any) {
           <div>
             <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-2">Category</label>
             <select {...field} className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white focus:outline-none focus:border-accent">
-              {['Frontend', 'Backend', 'Tools', 'Language', 'Framework', 'Other'].map(c => <option key={c} value={c}>{c}</option>)}
+              {['Cloud', 'Frontend', 'Backend', 'Database', 'AI/ML', 'Data', 'Tools', 'Language', 'Framework', 'Other'].map(c => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
         )} />

@@ -8,6 +8,7 @@ export default function Skills() {
   const { isEditMode } = useEdit();
   const [skills, setSkills] = useState<any[]>([]);
   const [info, setInfo] = useState(FALLBACK_INFO);
+  const [activeCategory, setActiveCategory] = useState<string>('All');
 
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState<string | null>(null);
@@ -22,7 +23,9 @@ export default function Skills() {
       } else {
         setSkills(STATIC_SKILLS);
       }
-      if (infoRes.data) setInfo(infoRes.data);
+      if (infoRes.data && typeof infoRes.data === 'object' && 'name' in infoRes.data) {
+        setInfo(infoRes.data);
+      }
       setLoading(false);
     }).catch(() => {
       setSkills(STATIC_SKILLS);
@@ -60,46 +63,52 @@ export default function Skills() {
   if (loading || skills.length === 0) return null;
 
   const categories = Array.from(new Set(skills.map(s => s.category)));
+  const filteredSkills =
+    activeCategory === 'All'
+      ? skills
+      : skills.filter(s => s.category === activeCategory);
+
   const syntaxPalette = ['text-accent', 'text-syntax-cyan', 'text-syntax-amber', 'text-syntax-purple'];
   const getCategoryColor = (cat: string) => {
     const idx = categories.indexOf(cat);
     return syntaxPalette[(idx >= 0 ? idx : 0) % syntaxPalette.length];
   };
 
+  const softSkills =
+    Array.isArray(info.softSkills) && info.softSkills.length > 0
+      ? info.softSkills
+      : FALLBACK_INFO.softSkills || [];
+
   return (
-    <section id="skills" className="py-20 section-band">
+    <section id="skills" className="py-20 section-band scroll-mt-24">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
           <div>
-            <span className="text-xs font-mono uppercase tracking-widest block mb-2">
-              <span className="text-accent">$</span>{' '}
-              <span className="text-syntax-cyan">cat package.json</span>{' '}
-              <span className="text-text-muted">|</span>{' '}
-              <span className="text-syntax-purple">jq</span>{' '}
-              <span className="text-syntax-amber">.dependencies</span>
+            <span className="text-xs font-mono uppercase tracking-widest text-accent block mb-2">
+              02 · Capabilities &amp; Stack
             </span>
             <h2
               contentEditable={isEditMode}
               onBlur={(e) => handleInfoUpdate('skillsTitle', e.currentTarget.innerText)}
               suppressContentEditableWarning
-              className="text-3xl font-bold mb-2 outline-none flex items-center"
+              className="text-3xl font-bold mb-2 outline-none"
             >
-              <span>{info.skillsTitle || 'Technical Skills'}</span>
-              <span className="text-syntax-purple opacity-60 ml-1 font-mono">{info.codeSuffix || ' />'}</span>
+              {info.skillsTitle || 'Technical Skills'}
             </h2>
             <p
               contentEditable={isEditMode}
               onBlur={(e) => handleInfoUpdate('skillsSubtitle', e.currentTarget.innerText)}
               suppressContentEditableWarning
-              className="text-text-muted outline-none"
+              className="text-text-muted text-sm sm:text-base outline-none max-w-xl"
             >
-              {info.skillsSubtitle || 'My toolbox for building modern web applications.'}
+              {info.skillsSubtitle || 'Hands-on tooling across AWS, containers, infrastructure as code, and full-stack development.'}
             </p>
             {isEditMode && (
               <button
+                type="button"
                 onClick={async () => {
                   const token = localStorage.getItem('admin_token');
-                  const res = await axios.post('/api/skills', { name: 'New Skill', category: 'Frontend', level: 3 }, {
+                  const res = await axios.post('/api/skills', { name: 'New Skill', category: 'Cloud', level: 3 }, {
                     headers: { Authorization: `Bearer ${token}` }
                   });
                   setSkills([...skills, res.data]);
@@ -111,55 +120,69 @@ export default function Skills() {
               </button>
             )}
           </div>
-          <div className="flex flex-wrap gap-2">
-            {categories.map((cat, idx) => (
-              <span
-                key={cat}
-                className={`px-3 py-1 text-[11px] font-mono uppercase tracking-wider border border-theme-border bg-secondary/60 ${
-                  syntaxPalette[idx % syntaxPalette.length]
-                }`}
-              >
-                {cat}
-              </span>
-            ))}
+
+          {/* Interactive category filter controls */}
+          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter skills by category">
+            {['All', ...categories].map((cat) => {
+              const isActive = activeCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveCategory(cat)}
+                  className={`px-3 py-1.5 text-xs font-mono uppercase tracking-wider border transition-colors cursor-pointer ${
+                    isActive
+                      ? 'border-accent bg-accent text-[#0C0B0A] font-semibold'
+                      : 'border-theme-border bg-secondary/60 text-text-muted hover:text-text-main hover:border-accent/40'
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Minimal Multi-Color ASCII Dependency Matrix */}
-        <div className="border border-theme-border bg-secondary/60 p-6 font-mono text-xs sm:text-sm space-y-3">
-          <div className="border-b border-theme-border pb-2 mb-3 flex items-center justify-between">
-            <span>
-              <span className="text-syntax-cyan">[INSTALLED PACKAGES</span>
-              <span className="text-text-muted"> — </span>
-              <span className="text-syntax-amber">{skills.length} MODULES</span>
-              <span className="text-syntax-cyan">]</span>
+        {/* Technical Skill Matrix */}
+        <div className="border border-theme-border bg-secondary/60 p-6 font-mono text-xs sm:text-sm space-y-4">
+          <div className="border-b border-theme-border pb-3 flex items-center justify-between text-xs tabular-nums">
+            <span className="text-text-main font-semibold uppercase tracking-wider">
+              {activeCategory === 'All' ? 'All Domains' : activeCategory}
             </span>
-            <span className="text-[11px] text-syntax-purple hidden sm:inline">tree: clean</span>
+            <span className="text-text-muted">
+              {filteredSkills.length} Skills · {categories.length} Domains
+            </span>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-3">
-            {skills.map((skill, index) => {
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-3">
+            {filteredSkills.map((skill, index) => {
               const level = Math.max(1, Math.min(5, skill.level || 3));
               const barColor = index % 2 === 0 ? 'text-accent' : 'text-syntax-cyan';
               return (
-                <div key={skill._id || skill.name || index} className="flex items-center justify-between gap-2 py-1 border-b border-theme-border/40 relative">
+                <div
+                  key={skill._id || skill.name || index}
+                  className="flex items-center justify-between gap-2 py-1.5 border-b border-theme-border/40 relative tabular-nums"
+                >
                   {savingId === skill._id && (
                     <Loader2 className="animate-spin text-accent shrink-0" size={12} />
                   )}
-                  <div className="min-w-0 flex items-center gap-1.5">
+                  <div className="min-w-0 flex items-center gap-2">
                     <span
                       contentEditable={isEditMode}
                       onBlur={(e) => handleUpdate(skill, 'name', e.currentTarget.innerText)}
                       suppressContentEditableWarning
-                      className="text-text-main font-semibold outline-none truncate"
+                      className="text-text-main font-medium outline-none truncate"
                     >
                       {skill.name}
                     </span>
-                    <span className={`${getCategoryColor(skill.category)} opacity-80 text-[10px] shrink-0`}>
-                      ({skill.category})
+                    <span className={`${getCategoryColor(skill.category)} opacity-85 text-[11px] shrink-0`}>
+                      {skill.category}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="whitespace-nowrap inline-flex items-center">
+                    <span className="whitespace-nowrap inline-flex items-center" aria-label={`Proficiency ${level} out of 5`}>
                       <span className="text-text-muted/60">[</span>
                       {[1, 2, 3, 4, 5].map((block) => (
                         <button
@@ -178,10 +201,13 @@ export default function Skills() {
                     </span>
                     {isEditMode && skill._id && (
                       <button
+                        type="button"
                         onClick={async () => {
                           if (!confirm('Delete this skill?')) return;
                           const token = localStorage.getItem('admin_token');
-                          await axios.delete(`/api/skills/${skill._id}`, { headers: { Authorization: `Bearer ${token}` } });
+                          await axios.delete(`/api/skills/${skill._id}`, {
+                            headers: { Authorization: `Bearer ${token}` }
+                          });
                           setSkills(skills.filter(s => s._id !== skill._id));
                         }}
                         className="p-0.5 text-red-500/60 hover:text-red-500 transition-colors"
@@ -195,6 +221,18 @@ export default function Skills() {
             })}
           </div>
         </div>
+
+        {/* Soft Skills — unboxed typographic row */}
+        {softSkills.length > 0 && (
+          <div className="mt-6 border border-theme-border bg-secondary/40 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span className="font-mono text-xs uppercase tracking-wider text-syntax-purple shrink-0">
+              Soft Skills
+            </span>
+            <p className="text-sm text-text-muted">
+              {softSkills.join(' · ')}
+            </p>
+          </div>
+        )}
       </div>
     </section>
   );

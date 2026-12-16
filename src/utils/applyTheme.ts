@@ -20,8 +20,15 @@ export function applyTheme(theme: Theme) {
     root.style.setProperty('--base-size', `${theme.baseFontSize}px`);
   }
 
-  root.style.setProperty('--display-font', '"JetBrains Mono", monospace');
-  root.style.setProperty('--body-font', '"JetBrains Mono", monospace');
+  const fontStack =
+    theme.fontFamily === 'mono'
+      ? '"JetBrains Mono", ui-monospace, monospace'
+      : theme.fontFamily === 'serif'
+      ? 'Georgia, Cambria, "Times New Roman", serif'
+      : '"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+
+  root.style.setProperty('--display-font', fontStack);
+  root.style.setProperty('--body-font', fontStack);
   root.style.setProperty('--card-radius', '0px');
 
   root.classList.remove(
