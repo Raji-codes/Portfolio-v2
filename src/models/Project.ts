@@ -7,6 +7,7 @@ const projectSchema = new mongoose.Schema({
   description: { type: String, required: true },
   problemStatement: { type: String },
   solutionOverview: { type: String },
+  architectureDiagram: { type: String },
   highlights: [{ type: String }],
   tech: [{ type: String }],
   techDetails: [

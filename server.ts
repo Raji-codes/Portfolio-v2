@@ -84,6 +84,7 @@ async function startServer() {
             description: proj.description,
             problemStatement: proj.problemStatement,
             solutionOverview: proj.solutionOverview,
+            architectureDiagram: proj.architectureDiagram,
             highlights: proj.highlights,
             tech: proj.tech,
             techDetails: proj.techDetails,
@@ -105,6 +106,10 @@ async function startServer() {
           }
           if (!existing.solutionOverview && proj.solutionOverview) {
             existing.solutionOverview = proj.solutionOverview;
+            changed = true;
+          }
+          if (!existing.architectureDiagram && proj.architectureDiagram) {
+            existing.architectureDiagram = proj.architectureDiagram;
             changed = true;
           }
           if ((!existing.techDetails || existing.techDetails.length === 0) && proj.techDetails) {

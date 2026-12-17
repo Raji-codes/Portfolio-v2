@@ -18,6 +18,7 @@ import {
   getProjectSlug,
   resolveProjectImage,
 } from '../utils/projectAssets';
+import ArchitectureDiagram from './ArchitectureDiagram';
 
 export default function ProjectDetail() {
   const { slug } = useParams<{ slug: string }>();
@@ -409,12 +410,25 @@ export default function ProjectDetail() {
           </div>
         </section>
 
+        {/* System Architecture Diagram */}
+        {project.architectureDiagram && (
+          <section className="border border-theme-border bg-secondary/60 p-6 sm:p-8 space-y-5">
+            <div>
+              <span className="font-mono text-xs uppercase tracking-widest text-syntax-cyan block mb-1">
+                03 · System Architecture Diagram
+              </span>
+              <h2 className="text-2xl font-bold text-text-main">End-to-End Architecture &amp; Data Flow</h2>
+            </div>
+            <ArchitectureDiagram chart={project.architectureDiagram} title={project.title} />
+          </section>
+        )}
+
         {/* Engineering Highlights */}
         {Array.isArray(project.highlights) && project.highlights.length > 0 && (
           <section className="border border-theme-border bg-secondary/60 p-6 sm:p-8 space-y-5">
             <div>
               <span className="font-mono text-xs uppercase tracking-widest text-accent block mb-1">
-                03 · Implementation Highlights
+                04 · Implementation Highlights
               </span>
               <h2 className="text-2xl font-bold text-text-main">Key Engineering Deliverables</h2>
             </div>
@@ -448,7 +462,7 @@ export default function ProjectDetail() {
         <section className="border border-theme-border bg-secondary/60 p-6 sm:p-8 space-y-6">
           <div>
             <span className="font-mono text-xs uppercase tracking-widest text-syntax-purple block mb-1">
-              04 · Technology Breakdown
+              05 · Technology Breakdown
             </span>
             <h2 className="text-2xl font-bold text-text-main">Tech Stack &amp; Tooling</h2>
           </div>

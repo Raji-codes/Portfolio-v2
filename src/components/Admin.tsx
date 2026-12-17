@@ -116,6 +116,7 @@ export default function Admin({ token, onLogout }: { token: string; onLogout: ()
         description: '',
         problemStatement: '',
         solutionOverview: '',
+        architectureDiagram: '',
         highlights: [],
         tech: [],
         techDetails: [],
@@ -580,6 +581,16 @@ function ProjectFormFields({ control }: any) {
         <div>
           <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-2">Solution &amp; Architecture Overview</label>
           <textarea {...field} className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white h-28 focus:outline-none focus:border-accent" />
+        </div>
+      )} />
+      <Controller name="architectureDiagram" control={control} render={({ field }) => (
+        <div>
+          <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-2">System Architecture Diagram (Mermaid)</label>
+          <textarea
+            {...field}
+            placeholder="flowchart TD&#10;    UI[Client] --> API[Server]"
+            className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white h-32 focus:outline-none focus:border-accent font-mono text-xs"
+          />
         </div>
       )} />
       <Controller name="highlights" control={control} render={({ field }) => (

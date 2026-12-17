@@ -69,6 +69,7 @@ export function enrichProjectWithDefaults(project: any): any {
     subtitle: project.subtitle || fallback.subtitle,
     problemStatement: project.problemStatement || fallback.problemStatement,
     solutionOverview: project.solutionOverview || fallback.solutionOverview,
+    architectureDiagram: project.architectureDiagram || fallback.architectureDiagram,
     highlights: Array.isArray(project.highlights) && project.highlights.length > 0 ? project.highlights : fallback.highlights,
     techDetails: Array.isArray(project.techDetails) && project.techDetails.length > 0 ? project.techDetails : fallback.techDetails,
     screenshots: Array.isArray(project.screenshots) && project.screenshots.length > 0 ? project.screenshots : fallback.screenshots,

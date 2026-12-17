@@ -18,6 +18,7 @@ export interface Project {
   description: string;
   problemStatement?: string;
   solutionOverview?: string;
+  architectureDiagram?: string;
   highlights?: string[];
   tech: string[];
   techDetails?: ProjectTechDetail[];
