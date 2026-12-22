@@ -1,6 +1,7 @@
 import { useState, useEffect, type ReactNode } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
+import { Analytics } from '@vercel/analytics/react';
 import { EditProvider, useEdit } from './context/EditContext';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -148,6 +149,7 @@ export default function App() {
             </Routes>
           </div>
         </div>
+        <Analytics />
       </Router>
     </EditProvider>
   );
